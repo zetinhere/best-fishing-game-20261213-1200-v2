@@ -22,6 +22,17 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// Fathom & Foam hand-in guard: fail early, before copying anything, if this
+// entry's own page or any of its four named screenshots has gone missing, so a
+// broken hand-in is obvious locally instead of surfacing as a dossier refusal.
+const fathomTitle = 'Fathom & Foam — deep jigging off a little skiff';
+const fathomShots = ['1-cover.jpg', '2-sonar-jig.jpg', '3-deep-fight.jpg', '4-manifest-market.jpg'];
+for (const shot of fathomShots) {
+  if (!existsSync(join(here, 'screenshots', shot))) throw new Error(`${fathomTitle}: missing screenshots/${shot}`);
+}
+if (!existsSync(join(here, 'game', 'index.html'))) throw new Error(`${fathomTitle}: missing game/index.html`);
+console.log(`Handing in ${fathomTitle} (${fathomShots.length} screenshots).`);
+
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
